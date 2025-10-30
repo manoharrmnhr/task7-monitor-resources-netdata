@@ -1,0 +1,5 @@
+/netdata-deliverable.zip
+/deliverable/
+/.netdata/
+/.env
+*.log

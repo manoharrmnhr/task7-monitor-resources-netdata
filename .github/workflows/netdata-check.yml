@@ -1,0 +1,40 @@
+name: Netdata smoke test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  netdata:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Start Netdata container
+        run: |
+          docker run -d --name test-netdata -p 19999:19999 \
+            -v /proc:/host/proc:ro -v /sys:/host/sys:ro \
+            -v /var/run/docker.sock:/var/run/docker.sock:ro \
+            netdata/netdata:stable
+          sleep 8
+
+      - name: Wait for endpoint and check
+        run: |
+          for i in {1..10}; do
+            echo "attempt $i..."
+            if curl -sS --max-time 3 http://localhost:19999 >/dev/null; then
+              echo "Netdata endpoint responded"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Netdata did not respond" && exit 1
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f test-netdata || true

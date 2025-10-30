@@ -1,0 +1,22 @@
+version: "3.7"
+services:
+  netdata:
+    image: netdata/netdata:stable
+    container_name: netdata
+    ports:
+      - "19999:19999"
+    restart: unless-stopped
+    volumes:
+      - netdataconf:/etc/netdata
+      - netdatalib:/var/lib/netdata
+      - netdatalog:/var/log/netdata
+      - /etc/passwd:/host/etc/passwd:ro
+      - /etc/group:/host/etc/group:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+  netdataconf:
+  netdatalib:
+  netdatalog:
